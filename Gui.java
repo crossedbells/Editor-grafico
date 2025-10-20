@@ -1,3 +1,4 @@
+import constantes.TipoPrimitivo;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.event.ActionEvent;
@@ -5,7 +6,6 @@ import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.io.File;
 import java.io.IOException;
-
 import javax.swing.AbstractAction;
 import javax.swing.AbstractButton;
 import javax.swing.JButton;
@@ -22,9 +22,6 @@ import javax.swing.JOptionPane;
 import javax.swing.JSlider;
 import javax.swing.JToolBar;
 import javax.swing.KeyStroke;
-
-import constantes.Constantes;
-import constantes.TipoPrimitivo;
 
 /**
  * Cria interface com o usuario (janela, botoes, etc.).
@@ -87,11 +84,13 @@ class Gui extends JFrame {
     /** Label que exibe a espessura atual */
     private JLabel jlEsp = new JLabel("   Espessura: " + String.format("%-5s", 1));
     
-    /** Slider para ajustar espessura do traço */
+    /** Slider para ajustar espessura do traï¿½o */
     private JSlider jsEsp = new JSlider(1, 50, 1);
     
     /** Checkbox para ativar/desativar viewport */
     private JCheckBox jcbComViewp = new JCheckBox("Viewport");
+    /** Checkbox para ativar/desativar modo de translacao (mover formas) */
+    private JCheckBox jcbTranslacao = new JCheckBox("Translacao");
 
     // Barra de menu
     /** Barra de menu principal */
@@ -158,6 +157,7 @@ class Gui extends JFrame {
         barraComandos.add(jlEsp);
         barraComandos.add(jsEsp);
         barraComandos.add(jcbComViewp);
+    barraComandos.add(jcbTranslacao);
         barraComandos.addSeparator();
         barraComandos.add(jbSair);
 
@@ -218,6 +218,11 @@ class Gui extends JFrame {
                     AbstractButton absB = (AbstractButton) e.getSource();
                     areaDesenho.setComViewport(absB.getModel().isSelected());
             });
+
+    jcbTranslacao.addActionListener(e -> {
+            AbstractButton absB = (AbstractButton) e.getSource();
+            areaDesenho.setModoTranslacao(absB.getModel().isSelected());
+        });
 
         jbSair.addActionListener(e -> System.exit(0));
     }
@@ -308,7 +313,7 @@ class Gui extends JFrame {
         if (seletor.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
             File arquivo = seletor.getSelectedFile();
             try {
-                // Garante que o arquivo tenha extensão .json
+                // Garante que o arquivo tenha extensï¿½o .json
                 if (!arquivo.getName().toLowerCase().endsWith(".json")) {
                     arquivo = new File(arquivo.getParentFile(), arquivo.getName() + ".json");
                 }
@@ -333,7 +338,7 @@ class Gui extends JFrame {
             } catch (IOException ex) {
                 JOptionPane.showMessageDialog(this, "Erro ao carregar o arquivo: " + ex.getMessage(), "Erro de Arquivo", JOptionPane.ERROR_MESSAGE);
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Arquivo em formato inválido ou corrompido.", "Erro de Leitura", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Arquivo em formato invï¿½lido ou corrompido.", "Erro de Leitura", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -343,10 +348,10 @@ class Gui extends JFrame {
      * Mostra versao, direitos autorais e informacoes do grupo.
      */
     private void sobre() {
-        String texto = "Testador de Primitivos Gráficos\nVersao 2.0\n\n"
+        String texto = "Testador de Primitivos Grï¿½ficos\nVersao 2.0\n\n"
             + "(c) Copyright 2021-2025. Todos os direitos reservados.\n\n"
-            + "Computação Gráfica e Processamento de Imagens\n"
+            + "Computaï¿½ï¿½o Grï¿½fica e Processamento de Imagens\n"
             + "Grupo AGGL\nCiencia da Computacao - PUCSP";
-        JOptionPane.showMessageDialog(this, texto, "Sobre Testador de Primitivos Gráficos", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(this, texto, "Sobre Testador de Primitivos Grï¿½ficos", JOptionPane.INFORMATION_MESSAGE);
     }
 }

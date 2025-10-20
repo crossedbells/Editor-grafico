@@ -224,4 +224,28 @@ public class Triangulo {
         }
         return triangulos;
     }
+
+    /**
+     * Translada o triangulo deslocando seus tres vertices.
+     *
+     * @param dx deslocamento em X
+     * @param dy deslocamento em Y
+     */
+    public void translacao(double dx, double dy) {
+        if (this.p1 != null) this.p1.translacao(dx, dy);
+        if (this.p2 != null) this.p2.translacao(dx, dy);
+        if (this.p3 != null) this.p3.translacao(dx, dy);
+    }
+
+    /**
+     * Aplica uma matriz de transformacao homogênea 3x3 aos tres vertices.
+     *
+     * @param m matriz 3x3 de transformacao
+     */
+    public void aplicarTransformacao(double[][] m) {
+        if (m == null) return;
+        if (this.p1 != null) this.p1.aplicarTransformacao(m);
+        if (this.p2 != null) this.p2.aplicarTransformacao(m);
+        if (this.p3 != null) this.p3.aplicarTransformacao(m);
+    }
 }

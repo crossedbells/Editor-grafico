@@ -3,6 +3,8 @@ import constantes.TipoPrimitivo;
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.BasicStroke;
+import java.awt.Stroke;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
@@ -37,7 +39,7 @@ import org.json.JSONTokener;
  */
 public class PainelDesenho extends JPanel implements MouseListener, MouseMotionListener {
 
-    // --- Variáveis da UI e de Estado ---
+    // --- Variï¿½veis da UI e de Estado ---
 
     /** Label para exibir mensagens ao usuario */
     private JLabel msg;
@@ -51,10 +53,10 @@ public class PainelDesenho extends JPanel implements MouseListener, MouseMotionL
     /** Cor atual para desenho */
     private Color corAtual = Color.BLACK;
 
-    /** Espessura atual do traço */
+    /** Espessura atual do traï¿½o */
     private int espessura = 1;
 
-    // --- Coordenadas temporárias para desenho ---
+    // --- Coordenadas temporï¿½rias para desenho ---
 
     /** Coordenada X do primeiro ponto */
     private int x1;
@@ -77,7 +79,18 @@ public class PainelDesenho extends JPanel implements MouseListener, MouseMotionL
     /** Contador de cliques do mouse */
     private int cliques = 0;
 
-    // --- Estruturas de Dados para Formas e Histórico ---
+    // --- Estado para translacao/arrastar ---
+    /** Quando true, o painel entra em modo de translacao de formas */
+    private boolean modoTranslacao = false;
+
+    /** Forma atual selecionada para translacao (null se nenhuma) */
+    private Object formaSelecionada = null;
+
+    /** Offset do mouse em relacao ao inicio da translacao (para arrastar) */
+    private int offsetX = 0;
+    private int offsetY = 0;
+
+    // --- Estruturas de Dados para Formas e Histï¿½rico ---
 
     /** Lista de formas desenhadas na tela */
     private List<Object> formas = new ArrayList<>();
@@ -112,7 +125,7 @@ public class PainelDesenho extends JPanel implements MouseListener, MouseMotionL
      * @param msg label para exibir mensagens
      * @param tipo tipo inicial de primitivo
      * @param corAtual cor inicial de desenho
-     * @param esp espessura inicial do traço
+     * @param esp espessura inicial do traï¿½o
      */
     public PainelDesenho(JLabel msg, TipoPrimitivo tipo, Color corAtual, int esp) {
         setTipo(tipo);
@@ -144,14 +157,14 @@ public class PainelDesenho extends JPanel implements MouseListener, MouseMotionL
     public TipoPrimitivo getTipo(){ return this.tipo; }
 
     /**
-     * Define a espessura do traço.
+     * Define a espessura do traï¿½o.
      * 
      * @param esp espessura em pixels
      */
     public void setEsp(int esp){ this.espessura = esp; }
 
     /**
-     * Retorna a espessura atual do traço.
+     * Retorna a espessura atual do traï¿½o.
      * 
      * @return espessura em pixels
      */
@@ -199,7 +212,7 @@ public class PainelDesenho extends JPanel implements MouseListener, MouseMotionL
      */
     public void setComViewport(boolean comViewport) { this.comViewport = comViewport; }
 
-    // --- Lógica de Desenho e Eventos de Mouse ---
+    // --- Lï¿½gica de Desenho e Eventos de Mouse ---
 
     /**
      * Tratador de evento de pressionar botao do mouse.
@@ -209,6 +222,16 @@ public class PainelDesenho extends JPanel implements MouseListener, MouseMotionL
      */
     @Override
     public void mousePressed(MouseEvent e) {
+        // Se estivermos no modo translacao, tentamos selecionar uma forma
+        if (modoTranslacao) {
+            formaSelecionada = selecionarFormaEm(e.getX(), e.getY());
+            if (formaSelecionada != null) {
+                // calcula offset entre o ponto do mouse e a posicao da forma
+                offsetX = e.getX();
+                offsetY = e.getY();
+            }
+            return;
+        }
         if (tipo == TipoPrimitivo.PONTO) {
             formas.add(new PontoGr(e.getX(), e.getY(), getCorAtual(), getEsp()));
             desfeitas.clear();
@@ -252,7 +275,7 @@ public class PainelDesenho extends JPanel implements MouseListener, MouseMotionL
 
             } else if (estadoTriangulo == 2) {
                 // Terceira etapa: iniciar movimento do terceiro ponto
-                // (mousePressed após soltar o segundo ponto)
+                // (mousePressed apï¿½s soltar o segundo ponto)
                 x3 = e.getX();
                 y3 = e.getY();
             }
@@ -268,6 +291,15 @@ public class PainelDesenho extends JPanel implements MouseListener, MouseMotionL
      */
     @Override
     public void mouseDragged(MouseEvent e) {
+        if (modoTranslacao && formaSelecionada != null) {
+            int dx = e.getX() - offsetX;
+            int dy = e.getY() - offsetY;
+            aplicarTranslacaoSelecionada(dx, dy);
+            offsetX = e.getX();
+            offsetY = e.getY();
+            repaint();
+            return;
+        }
         if ((tipo == TipoPrimitivo.RETA_EQ ||
             tipo == TipoPrimitivo.RETA_MP ||
             tipo == TipoPrimitivo.RETA_LIB) && retaElastica != null) {
@@ -280,7 +312,7 @@ public class PainelDesenho extends JPanel implements MouseListener, MouseMotionL
             if (estadoTriangulo == 1) {
                 // Primeira etapa: arrastar p2 (base do triangulo)
                 trianguloElastico.atualizarP2(e.getX(), e.getY());
-                // p3 segue p2 (triangulo achatado até soltar)
+                // p3 segue p2 (triangulo achatado atï¿½ soltar)
                 trianguloElastico.atualizarP3(e.getX(), e.getY());
 
             } else if (estadoTriangulo == 2) {
@@ -309,6 +341,10 @@ public class PainelDesenho extends JPanel implements MouseListener, MouseMotionL
      */
     @Override
     public void mouseReleased(MouseEvent e) {
+        if (modoTranslacao) {
+            formaSelecionada = null;
+            return;
+        }
         if ((tipo == TipoPrimitivo.RETA_EQ ||
             tipo == TipoPrimitivo.RETA_MP ||
             tipo == TipoPrimitivo.RETA_LIB) && retaElastica != null) {
@@ -359,10 +395,97 @@ public class PainelDesenho extends JPanel implements MouseListener, MouseMotionL
                 formas.add(trianguloElastico);
                 trianguloElastico = null;
                 desenhandoTriangulo = false;
-                estadoTriangulo = 0; // Reset para próximo triangulo
+                estadoTriangulo = 0; // Reset para prï¿½ximo triangulo
                 desfeitas.clear();
                 repaint();
             }
+        }
+    }
+
+    /**
+     * Ativa/desativa o modo translacao. Quando ativo, cliques e arrastes
+     * tentarao selecionar e mover formas existentes em vez de criar novas.
+     *
+     * @param ativo true para ativar modo translacao
+     */
+    public void setModoTranslacao(boolean ativo) {
+        this.modoTranslacao = ativo;
+        // limpar selecao anterior
+        if (!ativo) formaSelecionada = null;
+    }
+
+    /**
+     * Tenta selecionar uma forma a partir de coordenadas de clique (x,y).
+     * Implementa um hit-test simples por tipo de forma.
+     *
+     * @param x coordenada x do clique
+     * @param y coordenada y do clique
+     * @return objeto selecionado ou null se nenhum
+     */
+    private Object selecionarFormaEm(int x, int y) {
+        // percorre formas do topo (fim da lista) para frente
+        for (int i = formas.size() - 1; i >= 0; --i) {
+            Object forma = formas.get(i);
+            if (forma instanceof PontoGr) {
+                PontoGr p = (PontoGr) forma;
+                double dist = Math.hypot(p.getX() - x, p.getY() - y);
+                if (dist <= Math.max(5, p.getDiametro())) return forma;
+            } else if (forma instanceof CirculoGr) {
+                CirculoGr c = (CirculoGr) forma;
+                double dx = c.getCentro().getX() - x;
+                double dy = c.getCentro().getY() - y;
+                if (Math.hypot(dx, dy) <= c.getRaio()) return forma;
+            } else if (forma instanceof RetaGr) {
+                RetaGr r = (RetaGr) forma;
+                // ponto-segmento distance
+                double x1 = r.getP1().getX(), y1 = r.getP1().getY();
+                double x2 = r.getP2().getX(), y2 = r.getP2().getY();
+                double dx = x2 - x1, dy = y2 - y1;
+                double t = 0;
+                double denom = dx*dx + dy*dy;
+                if (denom != 0) t = ((x - x1)*dx + (y - y1)*dy)/denom;
+                t = Math.max(0, Math.min(1, t));
+                double projx = x1 + t*dx, projy = y1 + t*dy;
+                double dist = Math.hypot(projx - x, projy - y);
+                if (dist <= Math.max(5, r.getEspReta())) return forma;
+            } else if (forma instanceof RetanguloGraf) {
+                RetanguloGraf rg = (RetanguloGraf) forma;
+                double minX = Math.min(rg.getP1().getX(), rg.getP2().getX());
+                double maxX = Math.max(rg.getP1().getX(), rg.getP2().getX());
+                double minY = Math.min(rg.getP1().getY(), rg.getP2().getY());
+                double maxY = Math.max(rg.getP1().getY(), rg.getP2().getY());
+                if (x >= minX && x <= maxX && y >= minY && y <= maxY) return forma;
+            } else if (forma instanceof TrianguloGraf) {
+                TrianguloGraf tg = (TrianguloGraf) forma;
+                // bounding-box quick test
+                double minX = Math.min(Math.min(tg.getP1().getX(), tg.getP2().getX()), tg.getP3().getX());
+                double maxX = Math.max(Math.max(tg.getP1().getX(), tg.getP2().getX()), tg.getP3().getX());
+                double minY = Math.min(Math.min(tg.getP1().getY(), tg.getP2().getY()), tg.getP3().getY());
+                double maxY = Math.max(Math.max(tg.getP1().getY(), tg.getP2().getY()), tg.getP3().getY());
+                if (x >= minX && x <= maxX && y >= minY && y <= maxY) return forma;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Aplica translacao dx,dy na forma selecionada (delegando aos modelos).
+     *
+     * @param dx delta x
+     * @param dy delta y
+     */
+    private void aplicarTranslacaoSelecionada(int dx, int dy) {
+        if (formaSelecionada == null) return;
+        if (formaSelecionada instanceof PontoGr) {
+            ((PontoGr) formaSelecionada).translacao(dx, dy);
+        } else if (formaSelecionada instanceof CirculoGr) {
+            ((CirculoGr) formaSelecionada).translacao(dx, dy);
+        } else if (formaSelecionada instanceof RetaGr) {
+            ((RetaGr) formaSelecionada).translacao(dx, dy);
+        } else if (formaSelecionada instanceof TrianguloGraf) {
+            ((TrianguloGraf) formaSelecionada).translacao(dx, dy);
+        } else if (formaSelecionada instanceof RetanguloGraf) {
+            ((RetanguloGraf) formaSelecionada).translacao(dx, dy);
         }
     }
 
@@ -377,6 +500,11 @@ public class PainelDesenho extends JPanel implements MouseListener, MouseMotionL
         super.paintComponent(g);
         Graphics2D g2d = (Graphics2D) g;
         desenharPrimitivos(g2d);
+
+        // Desenha destaque de selecao se houver forma selecionada
+        if (formaSelecionada != null) {
+            desenharSelecao(g2d, formaSelecionada);
+        }
 
         if (retaElastica != null) {
             retaElastica.desenharRetaLib(g2d);
@@ -413,7 +541,95 @@ public class PainelDesenho extends JPanel implements MouseListener, MouseMotionL
         }
     }
 
-    // --- Métodos de Controle ---
+    /**
+     * Desenha um contorno e pequenos "handles" na forma selecionada para
+     * fornecer feedback visual ao usuario.
+     *
+     * @param g2d contexto grafico 2D
+     * @param forma forma selecionada
+     */
+    private void desenharSelecao(Graphics2D g2d, Object forma) {
+        // salva estado grafico
+        Stroke oldStroke = g2d.getStroke();
+        java.awt.Color oldColor = g2d.getColor();
+
+        // estilo do destaque
+        g2d.setColor(Color.RED);
+        g2d.setStroke(new BasicStroke(2.0f));
+
+        final int handleSize = 6;
+        final int half = handleSize / 2;
+
+        try {
+            if (forma instanceof PontoGr) {
+                PontoGr p = (PontoGr) forma;
+                int cx = (int) Math.round(p.getX());
+                int cy = (int) Math.round(p.getY());
+
+
+                // desenha um pequeno retangulo ao redor do ponto
+                g2d.drawRect(cx - half - 2, cy - half - 2, handleSize + 4, handleSize + 4);
+                g2d.fillRect(cx - half, cy - half, handleSize, handleSize);
+
+            } else if (forma instanceof CirculoGr) {
+                CirculoGr c = (CirculoGr) forma;
+                int cx = (int) Math.round(c.getCentro().getX());
+                int cy = (int) Math.round(c.getCentro().getY());
+                int r = (int) Math.round(c.getRaio());
+                g2d.drawOval(cx - r - 3, cy - r - 3, 2 * r + 6, 2 * r + 6);
+                // handle no ponto superior
+                g2d.fillRect(cx - half, cy - r - 3 - half, handleSize, handleSize);
+
+            } else if (forma instanceof RetaGr) {
+                RetaGr r = (RetaGr) forma;
+                int x1 = (int) Math.round(r.getP1().getX());
+                int y1 = (int) Math.round(r.getP1().getY());
+                int x2 = (int) Math.round(r.getP2().getX());
+                int y2 = (int) Math.round(r.getP2().getY());
+                // desenha linha em destaque por cima
+                g2d.drawLine(x1, y1, x2, y2);
+                // handles nas extremidades
+                g2d.fillRect(x1 - half, y1 - half, handleSize, handleSize);
+                g2d.fillRect(x2 - half, y2 - half, handleSize, handleSize);
+
+            } else if (forma instanceof RetanguloGraf) {
+                RetanguloGraf rg = (RetanguloGraf) forma;
+                int minX = (int) Math.round(Math.min(rg.getP1().getX(), rg.getP2().getX()));
+                int minY = (int) Math.round(Math.min(rg.getP1().getY(), rg.getP2().getY()));
+                int w = (int) Math.round(Math.abs(rg.getP2().getX() - rg.getP1().getX()));
+                int h = (int) Math.round(Math.abs(rg.getP2().getY() - rg.getP1().getY()));
+                g2d.drawRect(minX - 3, minY - 3, w + 6, h + 6);
+                // quatro handles
+                g2d.fillRect(minX - half, minY - half, handleSize, handleSize);
+                g2d.fillRect(minX + w - half, minY - half, handleSize, handleSize);
+                g2d.fillRect(minX - half, minY + h - half, handleSize, handleSize);
+                g2d.fillRect(minX + w - half, minY + h - half, handleSize, handleSize);
+
+            } else if (forma instanceof TrianguloGraf) {
+                TrianguloGraf tg = (TrianguloGraf) forma;
+                int x1 = (int) Math.round(tg.getP1().getX());
+                int y1 = (int) Math.round(tg.getP1().getY());
+                int x2 = (int) Math.round(tg.getP2().getX());
+                int y2 = (int) Math.round(tg.getP2().getY());
+                int x3 = (int) Math.round(tg.getP3().getX());
+                int y3 = (int) Math.round(tg.getP3().getY());
+                // polygon outline
+                int[] xs = new int[] { x1, x2, x3 };
+                int[] ys = new int[] { y1, y2, y3 };
+                g2d.drawPolygon(xs, ys, 3);
+                // handles nos vertices
+                g2d.fillRect(x1 - half, y1 - half, handleSize, handleSize);
+                g2d.fillRect(x2 - half, y2 - half, handleSize, handleSize);
+                g2d.fillRect(x3 - half, y3 - half, handleSize, handleSize);
+            }
+        } finally {
+            // restaura grafico
+            g2d.setStroke(oldStroke);
+            g2d.setColor(oldColor);
+        }
+    }
+
+    // --- Mï¿½todos de Controle ---
 
     /**
      * Limpa toda a tela, removendo todas as formas desenhadas.
@@ -451,7 +667,7 @@ public class PainelDesenho extends JPanel implements MouseListener, MouseMotionL
         }
     }
 
-    // --- Métodos de Salvar/Carregar em JSON ---
+    // --- Mï¿½todos de Salvar/Carregar em JSON ---
 
     /**
      * Salva todas as formas desenhadas em um arquivo JSON.
@@ -504,7 +720,7 @@ public class PainelDesenho extends JPanel implements MouseListener, MouseMotionL
         return new Color(r, g, b);
     }
 
-    // --- Listeners de Mouse não utilizados ---
+    // --- Listeners de Mouse nï¿½o utilizados ---
 
     /**
      * Tratador de clique do mouse (nao utilizado).

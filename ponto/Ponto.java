@@ -146,4 +146,35 @@ public class Ponto {
         }
         return pontos;
     }
+
+    /**
+     * Translada este ponto pelas quantias dx e dy.
+     *
+     * @param dx deslocamento em X
+     * @param dy deslocamento em Y
+     */
+    public void translacao(double dx, double dy) {
+        this.x += dx;
+        this.y += dy;
+    }
+
+    /**
+     * Aplica uma transformacao afim representada por uma matriz homogênea 3x3
+     * sobre este ponto. A matriz deve estar no formato:
+     * [ m00 m01 m02 ]
+     * [ m10 m11 m12 ]
+     * [ m20 m21 m22 ]
+     * Normalmente m20=m21=0 e m22=1 para transformacoes afins.
+     *
+     * @param m matriz 3x3 de transformacao
+     */
+    public void aplicarTransformacao(double[][] m) {
+        if (m == null || m.length < 2 || m[0].length < 3) {
+            return; // matriz invalida - nao faz nada
+        }
+        double newX = m[0][0] * this.x + m[0][1] * this.y + m[0][2];
+        double newY = m[1][0] * this.x + m[1][1] * this.y + m[1][2];
+        this.x = newX;
+        this.y = newY;
+    }
 }
