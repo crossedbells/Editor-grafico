@@ -395,4 +395,25 @@ public class RetaGr extends Reta{
         this.p2.setX(x2);
         this.p2.setY(y2);
     }
+
+    // --- MÉTODOS DE TRANSFORMAÇÃO ADICIONADOS ---
+    
+    /**
+     * Translada a reta.
+     * @param dx Deslocamento em X.
+     * @param dy Deslocamento em Y.
+     */
+    public void translacao(double dx, double dy) {
+        super.translacao(dx, dy);
+    }
+
+    /**
+     * Aplica uma matriz de transformação aos vértices da reta.
+     * @param m Matriz de transformação 3x3.
+     */
+    public void aplicarTransformacao(double[][] m) {
+        super.aplicarTransformacao(m);
+    }
+
+
 }

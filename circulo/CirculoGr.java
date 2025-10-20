@@ -239,4 +239,24 @@ public class CirculoGr extends Circulo {
     public void atualizarRaio(int x, int y) {
         super.atualizarRaio(x, y);
     }
+
+    // --- MÉTODOS DE TRANSFORMAÇÃO ADICIONADOS ---
+
+    /**
+     * Translada o círculo.
+     * @param dx Deslocamento em X.
+     * @param dy Deslocamento em Y.
+     */
+    public void translacao(double dx, double dy) {
+        super.translacao(dx, dy);
+    }
+
+    /**
+     * Aplica uma matriz de transformação ao centro do círculo.
+     * @param m Matriz de transformação 3x3.
+     */
+    public void aplicarTransformacao(double[][] m) {
+        super.aplicarTransformacao(m);
+    }
+
 }

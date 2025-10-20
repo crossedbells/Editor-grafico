@@ -152,4 +152,28 @@ public class Circulo {
         }
         return circulos;
     }
+
+    /**
+     * Translada o circulo deslocando seu centro.
+     *
+     * @param dx deslocamento em X
+     * @param dy deslocamento em Y
+     */
+    public void translacao(double dx, double dy) {
+        this.centro.translacao(dx, dy);
+    }
+
+    /**
+     * Aplica uma matriz de transformacao homogênea 3x3 ao circulo.
+     * Para transformacoes afins de translacao/escala/rotacao, aplicamos
+     * no centro. O raio nao e alterado por translacoes; transformacoes
+     * que alterem escala deveriam atualizar o raio separadamente (nao implementado aqui).
+     *
+     * @param m matriz 3x3 de transformacao
+     */
+    public void aplicarTransformacao(double[][] m) {
+        if (m == null) return;
+        this.centro.aplicarTransformacao(m);
+        // nota: nao alteramos o raio aqui para manter comportamento consistente com translacao
+    }
 }

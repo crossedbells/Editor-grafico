@@ -1,16 +1,16 @@
 #BlueJ package file
-dependency1.from=FiguraRetas
-dependency1.to=RetaGr
+dependency1.from=TestaReta
+dependency1.to=Reta
 dependency1.type=UsesDependency
-dependency2.from=TestaReta
-dependency2.to=Reta
+dependency2.from=FiguraRetas
+dependency2.to=RetaGr
 dependency2.type=UsesDependency
 objectbench.height=105
 objectbench.width=760
 package.divider.horizontal=0.599791013584117
 package.divider.vertical=0.776
-package.editor.height=381
-package.editor.width=670
+package.editor.height=368
+package.editor.width=625
 package.editor.x=179
 package.editor.y=68
 package.frame.height=600

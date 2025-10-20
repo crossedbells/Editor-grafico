@@ -1,4 +1,5 @@
 package retangulo;
+
 import java.awt.Color;
 import java.awt.Graphics2D;
 import ponto.Ponto;
@@ -11,15 +12,21 @@ import reta.RetaGr;
  * cor e espessura da linha, além do método para desenhar o retângulo na tela.
  * </p>
  *
- * <p>O retângulo é desenhado utilizando quatro instâncias da classe {@link RetaGr},
- * que representam cada lado do retângulo.</p>
+ * <p>
+ * O retângulo é desenhado utilizando quatro instâncias da classe
+ * {@link RetaGr},
+ * que representam cada lado do retângulo.
+ * </p>
  *
- * <p>Exemplo de uso:</p>
+ * <p>
+ * Exemplo de uso:
+ * </p>
+ * 
  * <pre>
- *     Ponto p1 = new Ponto(10, 20);
- *     Ponto p2 = new Ponto(100, 80);
- *     RetanguloGraf ret = new RetanguloGraf(p1, p2, Color.RED, 3);
- *     ret.desenharRetangulo(g);
+ * Ponto p1 = new Ponto(10, 20);
+ * Ponto p2 = new Ponto(100, 80);
+ * RetanguloGraf ret = new RetanguloGraf(p1, p2, Color.RED, 3);
+ * ret.desenharRetangulo(g);
  * </pre>
  *
  * Nesse exemplo, um retângulo vermelho com espessura 3 será desenhado
@@ -49,15 +56,15 @@ public class RetanguloGraf extends Retangulo {
         this.cor = cor;
         this.espessura = espessura;
     }
-    
-        public Color getCor() {
+
+    public Color getCor() {
         return this.cor;
     }
-    
+
     public int getEspessura() {
         return this.espessura;
     }
-    
+
     /**
      * Desenha o retângulo no contexto gráfico fornecido.
      * <p>
@@ -75,10 +82,14 @@ public class RetanguloGraf extends Retangulo {
         Ponto p4 = getP4(); // Canto (x2, y1)
 
         // Criando as 4 retas gráficas com a cor e espessura deste retângulo
-        RetaGr lado1 = new RetaGr((int)p1.getX(), (int)p1.getY(), (int)p3.getX(), (int)p3.getY(), this.cor, "", this.espessura);
-        RetaGr lado2 = new RetaGr((int)p3.getX(), (int)p3.getY(), (int)p2.getX(), (int)p2.getY(), this.cor, "", this.espessura);
-        RetaGr lado3 = new RetaGr((int)p2.getX(), (int)p2.getY(), (int)p4.getX(), (int)p4.getY(), this.cor, "", this.espessura);
-        RetaGr lado4 = new RetaGr((int)p4.getX(), (int)p4.getY(), (int)p1.getX(), (int)p1.getY(), this.cor, "", this.espessura);
+        RetaGr lado1 = new RetaGr((int) p1.getX(), (int) p1.getY(), (int) p3.getX(), (int) p3.getY(), this.cor, "",
+                this.espessura);
+        RetaGr lado2 = new RetaGr((int) p3.getX(), (int) p3.getY(), (int) p2.getX(), (int) p2.getY(), this.cor, "",
+                this.espessura);
+        RetaGr lado3 = new RetaGr((int) p2.getX(), (int) p2.getY(), (int) p4.getX(), (int) p4.getY(), this.cor, "",
+                this.espessura);
+        RetaGr lado4 = new RetaGr((int) p4.getX(), (int) p4.getY(), (int) p1.getX(), (int) p1.getY(), this.cor, "",
+                this.espessura);
 
         // Desenhando cada lado do retângulo
         lado1.desenharRetaLib(g);
@@ -86,11 +97,30 @@ public class RetanguloGraf extends Retangulo {
         lado3.desenharRetaLib(g);
         lado4.desenharRetaLib(g);
     }
-    
+
     /**
      * Atualiza o ponto p2 (canto oposto) do retângulo gráfico.
      */
     public void atualizarP2(int x, int y) {
         super.atualizarP2(x, y);
+    }
+
+    /**
+     * Translada o retângulo.
+     * 
+     * @param dx Deslocamento em X.
+     * @param dy Deslocamento em Y.
+     */
+    public void translacao(double dx, double dy) {
+        super.translacao(dx, dy);
+    }
+
+    /**
+     * Aplica uma matriz de transformação aos vértices do retângulo.
+     * 
+     * @param m Matriz de transformação 3x3.
+     */
+    public void aplicarTransformacao(double[][] m) {
+        super.aplicarTransformacao(m);
     }
 }

@@ -23,7 +23,7 @@ public class TrianguloGraf extends Triangulo {
         this.espessura = espessura;
     }
     
-        public Color getCor() {
+    public Color getCor() {
         return this.cor;
     }
     
@@ -49,5 +49,22 @@ public class TrianguloGraf extends Triangulo {
         lado1.desenharRetaLib(g);
         lado2.desenharRetaLib(g);
         lado3.desenharRetaLib(g);
+    }
+
+    /**
+     * Translada o triângulo.
+     * @param dx Deslocamento em X.
+     * @param dy Deslocamento em Y.
+     */
+    public void translacao(double dx, double dy) {
+        super.translacao(dx, dy);
+    }
+
+    /**
+     * Aplica uma matriz de transformação aos vértices do triângulo.
+     * @param m Matriz de transformação 3x3.
+     */
+    public void aplicarTransformacao(double[][] m) {
+        super.aplicarTransformacao(m);
     }
 }
